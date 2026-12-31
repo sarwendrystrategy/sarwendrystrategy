@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sarwendry AI — Jurnal Trading XAUUSD</title>
+  <title>Sarwendry AI — Multi-Account MT5 Journal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,6 +40,7 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row selection:bg-gold-500/30 selection:text-gold-300">
+  <!-- Sidebar Desktop -->
   <aside class="hidden lg:flex lg:flex-col lg:w-64 xl:w-72 bg-obsidian-900 border-r border-obsidian-700/80 shrink-0 sticky top-0 h-screen z-30">
     <div class="p-6 border-b border-obsidian-700/70">
       <div class="flex items-center gap-3">
@@ -48,7 +49,7 @@
         </div>
         <div>
           <h1 class="text-lg font-extrabold tracking-wider gold-gradient-text leading-none">SARWENDRY AI</h1>
-          <p class="text-[11px] font-mono text-gray-400 mt-1">XAUUSD • M15 • 1 Cycle/Day</p>
+          <p class="text-[11px] font-mono text-gray-400 mt-1">XAUUSD • M15 • Multi-Acc</p>
         </div>
       </div>
     </div>
@@ -66,6 +67,7 @@
           <span><i class="fa-solid fa-shield-halved mr-1.5"></i>Baseline Aktif</span>
           <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-gold-500/15 border border-gold-500/30">v6.4</span>
         </div>
+        <div class="flex justify-between text-gray-400"><span>Akun Terdaftar</span><span id="sidebarAccCount" class="font-mono text-gold-300 font-semibold">1 Akun</span></div>
         <div class="flex justify-between text-gray-400"><span>Max Cycles/Day</span><span class="font-mono text-gray-200">1 Siklus</span></div>
         <div class="flex justify-between text-gray-400"><span>Grid Guard</span><span class="font-mono text-gray-200">7800 pts</span></div>
         <div class="flex justify-between text-gray-400"><span>Sesi (WITA)</span><span class="font-mono text-gray-200">11:00–20:00</span></div>
@@ -73,6 +75,7 @@
     </div>
   </aside>
 
+  <!-- Main Content -->
   <div class="flex-1 flex flex-col min-w-0 pb-20 lg:pb-8">
     <header class="sticky top-0 z-20 bg-obsidian-950/90 backdrop-blur-md border-b border-obsidian-700/80 px-4 sm:px-6 py-3.5">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -81,21 +84,28 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h2 id="headerTitle" class="text-base sm:text-lg font-bold text-white tracking-tight">Dashboard Ringkasan</h2>
-              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-gold-500/10 text-gold-300 border border-gold-500/25">XAUUSD • M15 • 1 Cycle/Day</span>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-gold-500/10 text-gold-300 border border-gold-500/25">XAUUSD • M15 • Multi-Account</span>
             </div>
             <div class="flex items-center gap-3 text-[11px] sm:text-xs text-gray-400 mt-0.5">
               <span id="liveBadge" class="inline-flex items-center gap-1.5 text-emerald-400 font-medium">
                 <span id="liveDot" class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
-                <span id="liveText">MT5 Connected (Exness Standard)</span>
+                <span id="liveText">MT5 Ready</span>
               </span>
               <span class="hidden sm:inline text-obsidian-600">|</span>
               <span id="witaClock" class="font-mono text-gray-300">--:--:-- WITA</span>
             </div>
           </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- Account Switcher -->
+          <div class="relative flex items-center">
+            <i class="fa-solid fa-layer-group text-gold-400 text-xs absolute left-3 pointer-events-none"></i>
+            <select id="accountFilter" onchange="onAccountFilterChange(this.value)" class="bg-obsidian-850 border border-gold-500/35 hover:border-gold-400 rounded-lg pl-8 pr-7 py-2 text-xs font-mono text-gold-200 focus:outline-none focus:ring-1 focus:ring-gold-400 cursor-pointer transition">
+              <option value="all">Semua Akun (Portfolio)</option>
+            </select>
+          </div>
           <button onclick="openWebhookModal()" class="px-3 py-2 rounded-lg text-xs font-medium bg-obsidian-800 hover:bg-obsidian-700 text-gold-300 border border-gold-500/30 transition flex items-center gap-1.5">
-            <i class="fa-solid fa-code"></i><span class="hidden sm:inline">Simulasi JSON</span>
+            <i class="fa-solid fa-code"></i><span class="hidden sm:inline">JSON</span>
           </button>
           <button onclick="openAddCycleModal()" class="gold-btn px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5">
             <i class="fa-solid fa-plus"></i><span>Input Siklus</span>
@@ -105,30 +115,32 @@
     </header>
 
     <main class="flex-1 px-4 sm:px-6 pt-5 max-w-[1440px] w-full mx-auto space-y-6">
+      <!-- TAB: DASHBOARD -->
       <section id="tab-dashboard" class="tab-pane space-y-5">
+        <!-- 5 KPI Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
           <div class="card-surface card-surface-hover rounded-2xl p-4 transition">
             <div class="flex items-center justify-between text-xs text-gray-400 mb-2">
-              <span id="kpiNetLabel">Net Profit / Float</span>
+              <span id="kpiNetLabel">Realized + Float</span>
               <span class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-wallet text-xs"></i></span>
             </div>
-            <p id="kpiNetProfit" class="text-xl font-bold font-mono text-emerald-400">+$176.40</p>
-            <p id="kpiNetProfitPct" class="text-xs text-gray-400 mt-1 font-mono">+17.64% dari $1,000.00</p>
+            <p id="kpiNetProfit" class="text-xl font-bold font-mono text-emerald-400">+$0.00</p>
+            <p id="kpiNetProfitPct" class="text-xs text-gray-400 mt-1 font-mono">Modal: $0.00</p>
           </div>
           <div class="card-surface card-surface-hover rounded-2xl p-4 transition">
-            <div class="flex items-center justify-between text-xs text-gray-400 mb-2"><span>Win Rate Siklus</span><span class="w-7 h-7 rounded-lg bg-gold-500/15 text-gold-400 flex items-center justify-center"><i class="fa-solid fa-trophy text-xs"></i></span></div>
-            <p id="kpiWinRate" class="text-xl font-bold font-mono text-gold-300">86.7%</p>
-            <p id="kpiWinCount" class="text-xs text-gray-400 mt-1 font-mono">13 TP / 2 SL (15 Siklus)</p>
+            <div class="flex items-center justify-between text-xs text-gray-400 mb-2"><span>Equity / Saldo</span><span class="w-7 h-7 rounded-lg bg-gold-500/15 text-gold-400 flex items-center justify-center"><i class="fa-solid fa-vault text-xs"></i></span></div>
+            <p id="kpiEquity" class="text-xl font-bold font-mono text-gold-300">$0.00</p>
+            <p id="kpiEquitySub" class="text-xs text-gray-400 mt-1 font-mono">Initial $0.00</p>
+          </div>
+          <div class="card-surface card-surface-hover rounded-2xl p-4 transition">
+            <div class="flex items-center justify-between text-xs text-gray-400 mb-2"><span>Win Rate Siklus</span><span class="w-7 h-7 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center"><i class="fa-solid fa-trophy text-xs"></i></span></div>
+            <p id="kpiWinRate" class="text-xl font-bold font-mono text-white">0.0%</p>
+            <p id="kpiWinCount" class="text-xs text-gray-400 mt-1 font-mono">0 TP / 0 SL</p>
           </div>
           <div class="card-surface card-surface-hover rounded-2xl p-4 transition">
             <div class="flex items-center justify-between text-xs text-gray-400 mb-2"><span>Max Equity DD</span><span class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center"><i class="fa-solid fa-arrow-trend-down text-xs"></i></span></div>
-            <p id="kpiMaxDD" class="text-xl font-bold font-mono text-rose-400">-4.20%</p>
-            <p id="kpiMaxDDSub" class="text-xs text-gray-400 mt-1">Puncak floating per siklus</p>
-          </div>
-          <div class="card-surface card-surface-hover rounded-2xl p-4 transition">
-            <div class="flex items-center justify-between text-xs text-gray-400 mb-2"><span>Recovery Factor</span><span class="w-7 h-7 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center"><i class="fa-solid fa-scale-balanced text-xs"></i></span></div>
-            <p id="kpiRecovery" class="text-xl font-bold font-mono text-white">4.20</p>
-            <p class="text-xs text-gray-400 mt-1">Rasio Profit vs Max DD</p>
+            <p id="kpiMaxDD" class="text-xl font-bold font-mono text-rose-400">0.00%</p>
+            <p id="kpiMaxDDSub" class="text-xs text-gray-400 mt-1 font-mono">RF: 0.00</p>
           </div>
           <div class="card-surface card-surface-hover rounded-2xl p-4 transition sm:col-span-2 lg:col-span-1">
             <div class="flex items-center justify-between text-xs text-gray-400 mb-2"><span>Carry / Money Guard</span><span id="kpiCarryIconWrap" class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-shield text-xs"></i></span></div>
@@ -137,12 +149,44 @@
           </div>
         </div>
 
+        <!-- Ringkasan Saldo Per Akun (Multi-Account Overview) -->
+        <div class="card-surface rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-users-viewfinder text-gold-400"></i>
+                Ringkasan Saldo &amp; Performa Per Akun
+              </h3>
+              <p class="text-xs text-gray-400 mt-0.5">Klik baris akun untuk fokus ke grafik &amp; audit akun tersebut (mendukung hingga 10+ akun MT5).</p>
+            </div>
+            <span id="accountsSummaryBadge" class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-gold-500/15 text-gold-300 border border-gold-500/30">0 Akun Aktif</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm whitespace-nowrap">
+              <thead>
+                <tr class="text-[11px] uppercase tracking-wider text-gray-400 border-b border-obsidian-700">
+                  <th class="py-2.5 pr-4">Akun (Label / Login)</th>
+                  <th class="py-2.5 px-3">Tipe</th>
+                  <th class="py-2.5 px-3 text-right">Modal Awal</th>
+                  <th class="py-2.5 px-3 text-right">Realized P/L</th>
+                  <th class="py-2.5 px-3 text-right">Floating</th>
+                  <th class="py-2.5 px-3 text-right">Equity / Saldo</th>
+                  <th class="py-2.5 px-3 text-right">Carry</th>
+                  <th class="py-2.5 pl-3 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody id="accountsOverviewBody" class="divide-y divide-obsidian-800"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Chart + EA Params -->
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
           <div class="xl:col-span-2 card-surface rounded-2xl p-5">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div>
-                <h3 class="text-sm sm:text-base font-bold text-white">Kurva Pertumbuhan Equity (XAUUSD)</h3>
-                <p id="chartSubtitle" class="text-xs text-gray-400">Saldo awal akun: <span class="font-mono text-gold-300">$1,000.00</span> • Akumulasi per siklus tertutup</p>
+                <h3 id="chartTitle" class="text-sm sm:text-base font-bold text-white">Kurva Pertumbuhan Equity (Portfolio)</h3>
+                <p id="chartSubtitle" class="text-xs text-gray-400">Saldo awal: <span class="font-mono text-gold-300">$0.00</span> • Akumulasi per siklus &amp; snapshot live</p>
               </div>
               <div class="inline-flex bg-obsidian-900 border border-obsidian-700 rounded-lg p-0.5 text-xs">
                 <button onclick="setChartRange('7d')" id="range-7d" class="range-btn px-2.5 py-1 rounded-md text-gray-400 hover:text-white transition">7 Hari</button>
@@ -152,36 +196,43 @@
             </div>
             <div class="relative h-64 sm:h-72 w-full"><canvas id="equityChart"></canvas></div>
           </div>
-
           <div class="card-surface rounded-2xl p-5 flex flex-col justify-between space-y-4">
             <div>
               <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2 mb-3"><i class="fa-solid fa-sliders text-gold-400"></i>Parameter Aktif EA</h3>
               <div class="space-y-2.5 text-xs">
-                <div class="flex items-center justify-between py-2 border-b border-obsidian-700/70"><span class="text-gray-400">Pair &amp; Timeframe</span><span class="font-mono font-semibold text-gold-300">XAUUSD • M15</span></div>
-                <div class="flex items-center justify-between py-2 border-b border-obsidian-700/70"><span class="text-gray-400">Filter Entry</span><span class="font-mono text-gray-200">RSI (14) Extreme</span></div>
-                <div class="flex items-center justify-between py-2 border-b border-obsidian-700/70"><span class="text-gray-400">InpMaxCyclesPerDay</span><span class="font-mono text-emerald-400 font-semibold">1 (Disiplin)</span></div>
-                <div class="flex items-center justify-between py-2 border-b border-obsidian-700/70"><span class="text-gray-400">InpMinGridStepPts</span><span class="font-mono text-gray-200">7800 pts (Grid Guard)</span></div>
-                <div class="flex items-center justify-between py-2 border-b border-obsidian-700/70"><span class="text-gray-400">Sesi Utama (WITA)</span><span class="font-mono text-gray-200">11:00–20:00</span></div>
-                <div class="flex items-center justify-between py-2"><span class="text-gray-400">Sesi Lanjutan (WITA)</span><span class="font-mono text-gray-200">14:00–22:00</span></div>
+                <div class="flex items-center justify-between gap-3 py-2 border-b border-obsidian-700/70"><span class="text-gray-400">Pair &amp; Timeframe</span><span class="font-mono font-semibold text-gold-300 text-right">XAUUSD • M15</span></div>
+                <div class="flex items-center justify-between gap-3 py-2 border-b border-obsidian-700/70"><span class="text-gray-400">Filter Entry</span><span class="font-mono text-gray-200 text-right">RSI (14) Extreme</span></div>
+                <div class="flex items-center justify-between gap-3 py-2 border-b border-obsidian-700/70"><span class="text-gray-400">InpMaxCyclesPerDay</span><span class="font-mono text-emerald-400 font-semibold text-right">1 (Disiplin)</span></div>
+                <div class="flex items-center justify-between gap-3 py-2 border-b border-obsidian-700/70"><span class="text-gray-400 shrink-0">InpMinGridStepPts</span><span class="font-mono text-gray-200 text-right">7800 pts (Grid Guard)</span></div>
+                <div class="flex items-center justify-between gap-3 py-2 border-b border-obsidian-700/70"><span class="text-gray-400">Sesi Utama (WITA)</span><span class="font-mono text-gray-200 text-right">11:00–20:00</span></div>
+                <div class="flex items-center justify-between gap-3 py-2"><span class="text-gray-400">Sesi Lanjutan (WITA)</span><span class="font-mono text-gray-200 text-right">14:00–22:00</span></div>
               </div>
             </div>
             <div class="rounded-xl bg-gold-500/10 border border-gold-500/25 p-3 text-xs text-gold-200/90 leading-relaxed">
               <i class="fa-solid fa-circle-info text-gold-400 mr-1"></i>
-              <strong>Catatan Logika:</strong> Grid Guard <code>7800 pts</code> hanya membatasi penambahan layer <em>saat posisi masih aktif</em>.
+              <strong>Catatan Logika:</strong> Saldo &amp; P/L otomatis dinormalisasi mengikuti <code>unit_divisor</code> di tab <code>ACCOUNTS_META</code>.
             </div>
           </div>
         </div>
 
+        <!-- 5 Log Terakhir -->
         <div class="card-surface rounded-2xl p-5">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-sm sm:text-base font-bold text-white">5 Log / Siklus Terakhir</h3>
             <button onclick="switchTab('audit')" class="text-xs font-medium text-gold-400 hover:text-gold-300 transition">Lihat Semua <i class="fa-solid fa-arrow-right ml-1"></i></button>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm whitespace-nowrap">
               <thead>
                 <tr class="text-[11px] uppercase tracking-wider text-gray-400 border-b border-obsidian-700">
-                  <th class="py-2.5 pr-4">ID Siklus</th><th class="py-2.5 px-3">Tanggal (WITA)</th><th class="py-2.5 px-3">Arah</th><th class="py-2.5 px-3">Layer</th><th class="py-2.5 px-3">Max DD</th><th class="py-2.5 px-3">Hasil / Float</th><th class="py-2.5 pl-3 text-right">Event</th>
+                  <th class="py-2.5 pr-4">Akun</th>
+                  <th class="py-2.5 px-3">ID Siklus</th>
+                  <th class="py-2.5 px-3">Tanggal (WITA)</th>
+                  <th class="py-2.5 px-3">Arah</th>
+                  <th class="py-2.5 px-3">Layer</th>
+                  <th class="py-2.5 px-3">Max DD</th>
+                  <th class="py-2.5 px-3">Hasil / Float</th>
+                  <th class="py-2.5 pl-3 text-right">Event</th>
                 </tr>
               </thead>
               <tbody id="recentCyclesBody" class="divide-y divide-obsidian-800"></tbody>
@@ -190,6 +241,7 @@
         </div>
       </section>
 
+      <!-- TAB: KALENDER -->
       <section id="tab-calendar" class="tab-pane hidden space-y-5">
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
           <div class="xl:col-span-2 card-surface rounded-2xl p-5">
@@ -199,22 +251,27 @@
             </div>
             <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
           </div>
-          <div class="card-surface rounded-2xl p-5"><h3 class="text-sm font-bold text-white mb-3">Detail Harian</h3><div id="calendarDetailPanel" class="text-xs text-gray-400">Pilih tanggal.</div></div>
+          <div class="card-surface rounded-2xl p-5"><h3 class="text-sm font-bold text-white mb-3">Detail Harian</h3><div id="calendarDetailPanel" class="text-xs text-gray-400">Menampilkan hasil berdasarkan filter akun aktif.</div></div>
         </div>
       </section>
 
+      <!-- TAB: AUDIT -->
       <section id="tab-audit" class="tab-pane hidden space-y-5">
         <div class="card-surface rounded-2xl p-5 space-y-4">
-          <div class="flex justify-between items-center"><h3 class="text-base font-bold text-white">Audit Per Siklus</h3><button onclick="exportToCSV()" class="px-3 py-1.5 rounded-lg text-xs bg-obsidian-800 text-gold-300 border border-gold-500/30">Export CSV</button></div>
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <h3 class="text-base font-bold text-white">Audit Per Siklus</h3>
+            <button onclick="exportToCSV()" class="px-3 py-1.5 rounded-lg text-xs bg-obsidian-800 text-gold-300 border border-gold-500/30 hover:bg-obsidian-700 transition">Export CSV</button>
+          </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs whitespace-nowrap">
-              <thead><tr class="text-gray-400 border-b border-obsidian-700"><th class="py-2 pr-3">ID</th><th class="py-2 px-3">Tanggal</th><th class="py-2 px-3">Arah</th><th class="py-2 px-3">Layer</th><th class="py-2 px-3">Max DD</th><th class="py-2 px-3">Hasil / Float</th><th class="py-2 px-3">Carry</th><th class="py-2 pl-3 text-right">Event</th></tr></thead>
+              <thead><tr class="text-gray-400 border-b border-obsidian-700"><th class="py-2 pr-3">Akun</th><th class="py-2 px-3">ID</th><th class="py-2 px-3">Tanggal</th><th class="py-2 px-3">Arah</th><th class="py-2 px-3">Layer</th><th class="py-2 px-3">Max DD</th><th class="py-2 px-3">Hasil / Float</th><th class="py-2 px-3">Carry</th><th class="py-2 pl-3 text-right">Event</th></tr></thead>
               <tbody id="auditTableBody" class="divide-y divide-obsidian-800"></tbody>
             </table>
           </div>
         </div>
       </section>
 
+      <!-- TAB: BACKTEST -->
       <section id="tab-backtest" class="tab-pane hidden space-y-5">
         <div class="card-surface rounded-2xl p-5">
           <h3 class="text-base font-bold text-white mb-3">Perbandingan 7 Blok Backtest (2020–2026)</h3>
@@ -227,6 +284,7 @@
         </div>
       </section>
 
+      <!-- TAB: INTEGRASI -->
       <section id="tab-integration" class="tab-pane hidden space-y-5">
         <div class="card-surface rounded-2xl p-5 space-y-3">
           <h3 class="text-base font-bold text-white">Koneksi Live Google Apps Script (/exec)</h3>
@@ -238,12 +296,13 @@
             <button onclick="saveApiConfig()" class="gold-btn px-4 py-2 rounded-lg text-xs font-bold">Simpan &amp; Sync MT5</button>
             <button onclick="syncFromSheets(true)" class="px-4 py-2 rounded-lg text-xs bg-obsidian-800 text-emerald-300 border border-emerald-500/30">Test Fetch Sekarang</button>
           </div>
-          <pre id="jsonPayloadBox" class="bg-obsidian-950 border border-obsidian-700 rounded-xl p-4 text-xs font-mono text-emerald-300 overflow-x-auto"></pre>
+          <pre id="jsonPayloadBox" class="bg-obsidian-950 border border-obsidian-700 rounded-xl p-4 text-xs font-mono text-emerald-300 overflow-x-auto max-h-96"></pre>
         </div>
       </section>
     </main>
   </div>
 
+  <!-- Mobile Nav -->
   <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-obsidian-900/95 border-t border-obsidian-700 z-30 flex justify-around py-2">
     <button data-tab="dashboard" class="mobile-nav-btn mobile-nav-active text-[10px]">Ringkasan</button>
     <button data-tab="calendar" class="mobile-nav-btn text-[10px] text-gray-400">Kalender</button>
@@ -252,10 +311,11 @@
     <button data-tab="integration" class="mobile-nav-btn text-[10px] text-gray-400">Integrasi</button>
   </nav>
 
+  <!-- Modal Input Siklus -->
   <div id="addCycleModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
     <div class="card-surface w-full max-w-md rounded-2xl p-5 space-y-3 border border-gold-500/35 text-xs">
       <div class="flex justify-between items-center border-b border-obsidian-700 pb-2">
-        <h3 class="text-sm font-bold text-white">Input Siklus Baru</h3>
+        <h3 class="text-sm font-bold text-white">Input Siklus Manual</h3>
         <button onclick="closeAddCycleModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form id="addCycleForm" class="space-y-3">
@@ -274,30 +334,21 @@
   </div>
 
   <script>
-    const INITIAL_BALANCE = 1000.00;
+    const FALLBACK_INITIAL_BALANCE = 1000.00;
     const API_CFG_KEY = 'SARWENDRY_API_CFG';
     let apiCfg = Object.assign({ url: '', apiKey: '', intervalSec: 30 }, JSON.parse(localStorage.getItem(API_CFG_KEY) || '{}'));
     let currentChartRange = 'all';
+    let selectedAccount = 'all';
     let equityChartInstance = null;
     let liveSummary = null;
     let isLiveMode = false;
 
     let cyclesData = [
-      { id: 'CYC-20261201-01', date: '2026-12-01', direction: 'BUY', layers: 1, maxDD: -0.62, profit: 16.40, status: 'TP', carry: 0, note: 'Entry bersih.' },
-      { id: 'CYC-20261202-01', date: '2026-12-02', direction: 'SELL', layers: 2, maxDD: -2.15, profit: 19.20, status: 'TP', carry: 0, note: 'Grid Guard OK.' },
-      { id: 'CYC-20261204-01', date: '2026-12-04', direction: 'BUY', layers: 1, maxDD: -0.45, profit: 14.80, status: 'TP', carry: 0, note: 'Rebound cepat.' },
-      { id: 'CYC-20261207-01', date: '2026-12-07', direction: 'SELL', layers: 3, maxDD: -4.20, profit: -32.50, status: 'SL', carry: -32.50, note: 'SL disiplin.' },
-      { id: 'CYC-20261208-01', date: '2026-12-08', direction: 'BUY', layers: 2, maxDD: -1.95, profit: 21.60, status: 'TP', carry: -10.90, note: 'Partial carry.' },
-      { id: 'CYC-20261210-01', date: '2026-12-10', direction: 'SELL', layers: 1, maxDD: -0.78, profit: 17.50, status: 'TP', carry: 0, note: 'Carry lunas.' },
-      { id: 'CYC-20261214-01', date: '2026-12-14', direction: 'BUY', layers: 1, maxDD: -0.55, profit: 15.30, status: 'TP', carry: 0, note: 'Sesi WITA.' },
-      { id: 'CYC-20261216-01', date: '2026-12-16', direction: 'SELL', layers: 2, maxDD: -2.40, profit: 22.80, status: 'TP', carry: 0, note: 'Layer 2 TP.' },
-      { id: 'CYC-20261218-01', date: '2026-12-18', direction: 'BUY', layers: 1, maxDD: -0.88, profit: 16.90, status: 'TP', carry: 0, note: 'Solid.' },
-      { id: 'CYC-20261221-01', date: '2026-12-21', direction: 'BUY', layers: 2, maxDD: -3.10, profit: -24.00, status: 'SL', carry: -24.00, note: 'SL disiplin.' },
-      { id: 'CYC-20261222-01', date: '2026-12-22', direction: 'SELL', layers: 1, maxDD: -0.60, profit: 18.20, status: 'TP', carry: -5.80, note: 'Recovery.' },
-      { id: 'CYC-20261223-01', date: '2026-12-23', direction: 'BUY', layers: 1, maxDD: -0.50, profit: 15.10, status: 'TP', carry: 0, note: 'CLEAN.' },
-      { id: 'CYC-20261228-01', date: '2026-12-28', direction: 'SELL', layers: 2, maxDD: -1.80, profit: 20.40, status: 'TP', carry: 0, note: 'Cepat.' },
-      { id: 'CYC-20261229-01', date: '2026-12-29', direction: 'BUY', layers: 1, maxDD: -0.42, profit: 16.10, status: 'TP', carry: 0, note: 'M15 bersih.' },
-      { id: 'CYC-20261230-01', date: '2026-12-30', direction: 'BUY', layers: 1, maxDD: -0.71, profit: 18.60, status: 'TP', carry: 0, note: 'TP akhir.' }
+      { account_login: 'DEMO-01', id: 'CYC-20261201-01', date: '2026-12-01', direction: 'BUY', layers: 1, maxDD: -0.62, profit: 16.40, status: 'TP', carry: 0, note: 'Demo.' },
+      { account_login: 'DEMO-01', id: 'CYC-20261207-01', date: '2026-12-07', direction: 'SELL', layers: 3, maxDD: -4.20, profit: -32.50, status: 'SL', carry: -32.50, note: 'Demo.' },
+      { account_login: 'DEMO-01', id: 'CYC-20261210-01', date: '2026-12-10', direction: 'SELL', layers: 1, maxDD: -0.78, profit: 17.50, status: 'TP', carry: 0, note: 'Demo.' },
+      { account_login: 'DEMO-01', id: 'CYC-20261229-01', date: '2026-12-29', direction: 'BUY', layers: 1, maxDD: -0.42, profit: 16.10, status: 'TP', carry: 0, note: 'Demo.' },
+      { account_login: 'DEMO-01', id: 'CYC-20261230-01', date: '2026-12-30', direction: 'BUY', layers: 1, maxDD: -0.71, profit: 18.60, status: 'TP', carry: 0, note: 'Demo.' }
     ];
 
     const backtestBlocks = [
@@ -310,7 +361,9 @@
       { year: '2026', net: 462.30, dd: -7.10, rf: 6.51, wr: '82.0%', eot: 'TIDAK' }
     ];
 
-    const fmtUSD = (v) => `${v >= 0 ? '+' : '-'}$${Math.abs(v).toFixed(2)}`;
+    const fmtSignedUSD = (v) => `${Number(v) >= 0 ? '+' : '-'}$${Math.abs(Number(v || 0)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const fmtAbsUSD = (v) => `$${Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
     function updateClock() {
       const now = new Date();
       document.getElementById('witaClock').textContent = now.toLocaleTimeString('id-ID', { timeZone: 'Asia/Makassar', hour12: false }) + ' WITA';
@@ -325,48 +378,144 @@
     }
     document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
+    function getCleanAccountsList() {
+      if (!liveSummary || !liveSummary.accounts) return [];
+      return Object.values(liveSummary.accounts).filter(a => a && a.account_login && a.account_login !== 'UNKNOWN' && a.active !== false);
+    }
+
+    function getActiveInitialBalance() {
+      const accounts = getCleanAccountsList();
+      if (isLiveMode && accounts.length) {
+        if (selectedAccount !== 'all' && liveSummary.accounts[selectedAccount]) {
+          return Number(liveSummary.accounts[selectedAccount].initial_balance_usd || 0) || FALLBACK_INITIAL_BALANCE;
+        }
+        const sumInit = accounts.reduce((s, a) => s + Number(a.initial_balance_usd || 0), 0);
+        return sumInit > 0 ? sumInit : (Number(liveSummary.portfolio_initial_balance || liveSummary.initial_balance || 0) || FALLBACK_INITIAL_BALANCE);
+      }
+      return FALLBACK_INITIAL_BALANCE;
+    }
+
+    function getAccountLabel(login) {
+      const key = String(login || '').trim();
+      if (liveSummary && liveSummary.accounts && liveSummary.accounts[key]) {
+        return liveSummary.accounts[key].label || key;
+      }
+      return key || 'UNKNOWN';
+    }
+
+    function populateAccountSwitcher() {
+      const sel = document.getElementById('accountFilter');
+      const accounts = getCleanAccountsList();
+      const prev = selectedAccount;
+      let html = `<option value="all">Semua Akun (${accounts.length || 0})</option>`;
+      accounts.forEach(a => {
+        html += `<option value="${a.account_login}">${a.label || a.account_login} • ${a.account_login} (${a.account_type || 'STD'})</option>`;
+      });
+      sel.innerHTML = html;
+      sel.value = (prev === 'all' || accounts.some(a => a.account_login === prev)) ? prev : 'all';
+      selectedAccount = sel.value;
+      document.getElementById('sidebarAccCount').textContent = `${accounts.length || 1} Akun`;
+    }
+
+    function onAccountFilterChange(val) {
+      selectedAccount = val || 'all';
+      renderAll();
+    }
+
+    function getFilteredCycles() {
+      const clean = cyclesData.filter(c => c.account_login !== 'UNKNOWN');
+      if (selectedAccount === 'all') return clean;
+      return clean.filter(c => String(c.account_login) === String(selectedAccount));
+    }
+
+    function renderAccountsOverview() {
+      const tbody = document.getElementById('accountsOverviewBody');
+      const badge = document.getElementById('accountsSummaryBadge');
+      const accounts = getCleanAccountsList();
+      badge.textContent = `${accounts.length} Akun Aktif`;
+
+      if (!accounts.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-4 text-center text-xs text-gray-500">Hubungkan URL /exec di tab Integrasi untuk menampilkan saldo per akun.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = accounts.map(a => {
+        const init = Number(a.initial_balance_usd || 0);
+        const real = Number(a.realized_pl || 0);
+        const flt = Number(a.latest_floating_pl || 0);
+        const equity = init + real + flt;
+        const carry = Number(a.active_carry_signed || 0);
+        const isSelected = selectedAccount === a.account_login;
+        return `
+          <tr onclick="onAccountFilterChange('${a.account_login}'); document.getElementById('accountFilter').value='${a.account_login}';" class="cursor-pointer transition ${isSelected ? 'bg-gold-500/10' : 'hover:bg-obsidian-800/60'}">
+            <td class="py-3 pr-4">
+              <div class="font-semibold text-white">${a.label || a.account_login}</div>
+              <div class="text-[11px] font-mono text-gray-400">${a.account_login} • ${a.total_rows || 0} logs (div:${a.unit_divisor || 1})</div>
+            </td>
+            <td class="py-3 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold ${a.account_type === 'CENT' ? 'bg-sky-500/15 text-sky-300 border border-sky-500/30' : 'bg-gold-500/15 text-gold-300 border border-gold-500/30'}">${a.account_type || 'STD'}</span></td>
+            <td class="py-3 px-3 text-right font-mono text-gray-200">${fmtAbsUSD(init)}</td>
+            <td class="py-3 px-3 text-right font-mono ${real >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtSignedUSD(real)}</td>
+            <td class="py-3 px-3 text-right font-mono ${flt >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtSignedUSD(flt)}</td>
+            <td class="py-3 px-3 text-right font-mono font-bold text-gold-300">${fmtAbsUSD(equity)}</td>
+            <td class="py-3 px-3 text-right font-mono ${carry < 0 ? 'text-amber-400' : 'text-gray-400'}">${carry < 0 ? fmtSignedUSD(carry) : '$0.00'}</td>
+            <td class="py-3 pl-3 text-right">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${carry < 0 ? 'bg-amber-500/15 text-amber-300' : 'bg-emerald-500/15 text-emerald-300'}">
+                <span class="w-1.5 h-1.5 rounded-full ${carry < 0 ? 'bg-amber-400' : 'bg-emerald-400'}"></span>
+                ${carry < 0 ? 'CARRY' : 'CLEAN'}
+              </span>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
     function renderKPIs() {
-      const sorted = [...cyclesData];
-      const closedRows = sorted.filter(c => c.status === 'TP' || c.status === 'SL');
+      const accounts = getCleanAccountsList();
+      const targetAccs = selectedAccount === 'all'
+        ? accounts
+        : accounts.filter(a => a.account_login === selectedAccount);
+
+      const initialBal = getActiveInitialBalance();
+      const filtered = getFilteredCycles();
+      const closedRows = filtered.filter(c => c.status === 'TP' || c.status === 'SL');
       const wins = closedRows.filter(c => c.status === 'TP').length;
       const losses = closedRows.filter(c => c.status === 'SL').length;
 
-      const realizedTotal = closedRows.reduce((s, c) => s + c.profit, 0);
-      const latestFloat = liveSummary ? Number(liveSummary.latest_floating_pl || 0) : 0;
-      const displayTotal = isLiveMode ? (realizedTotal + latestFloat) : sorted.reduce((s, c) => s + c.profit, 0);
+      let realizedTotal = 0, latestFloat = 0, minFloat = 0, carrySigned = 0;
+      if (isLiveMode && targetAccs.length) {
+        realizedTotal = targetAccs.reduce((s, a) => s + Number(a.realized_pl || 0), 0);
+        latestFloat = targetAccs.reduce((s, a) => s + Number(a.latest_floating_pl || 0), 0);
+        minFloat = targetAccs.reduce((s, a) => s + Number(a.min_floating_pl || 0), 0);
+        carrySigned = targetAccs.reduce((s, a) => s + Number(a.active_carry_signed || 0), 0);
+      } else {
+        realizedTotal = closedRows.reduce((s, c) => s + c.profit, 0);
+      }
 
-      const minFloat = liveSummary ? Number(liveSummary.min_floating_pl || 0) : 0;
-      const maxDDFromRows = sorted.reduce((m, c) => Math.min(m, Number(c.maxDD || 0)), 0);
-      const estFloatDDPct = minFloat < 0 ? (minFloat / INITIAL_BALANCE) * 100 : 0;
+      const displayTotal = realizedTotal + latestFloat;
+      const currentEquity = initialBal + displayTotal;
+      const roiPct = initialBal > 0 ? (displayTotal / initialBal) * 100 : 0;
+      const maxDDFromRows = filtered.reduce((m, c) => Math.min(m, Number(c.maxDD || 0)), 0);
+      const estFloatDDPct = (minFloat < 0 && initialBal > 0) ? (minFloat / initialBal) * 100 : 0;
       const maxDD = Math.min(maxDDFromRows, estFloatDDPct);
-
-      const recovery = maxDD !== 0 ? displayTotal / Math.abs((maxDD / 100) * INITIAL_BALANCE) : 0;
-
-      const carryActive = liveSummary
-        ? Boolean(liveSummary.is_carry_active)
-        : (sorted.length ? Number(sorted[sorted.length - 1].carry || 0) < 0 : false);
-      const carrySigned = liveSummary
-        ? Number(liveSummary.active_carry_signed ?? 0)
-        : (sorted.length ? Number(sorted[sorted.length - 1].carry || 0) : 0);
+      const recovery = maxDD !== 0 ? displayTotal / Math.abs((maxDD / 100) * initialBal) : 0;
 
       document.getElementById('kpiNetLabel').textContent = isLiveMode ? 'Realized + Float' : 'Net Profit';
       const elNet = document.getElementById('kpiNetProfit');
-      elNet.textContent = fmtUSD(displayTotal);
+      elNet.textContent = fmtSignedUSD(displayTotal);
       elNet.className = `text-xl font-bold font-mono ${displayTotal >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-      document.getElementById('kpiNetProfitPct').textContent = isLiveMode
-        ? `Realized ${fmtUSD(realizedTotal)} • Float ${fmtUSD(latestFloat)}`
-        : `${(displayTotal / INITIAL_BALANCE * 100).toFixed(2)}% dari $1,000.00`;
+      document.getElementById('kpiNetProfitPct').textContent = `R ${fmtSignedUSD(realizedTotal)} • F ${fmtSignedUSD(latestFloat)} (${roiPct >= 0 ? '+' : ''}${roiPct.toFixed(2)}%)`;
+
+      document.getElementById('kpiEquity').textContent = fmtAbsUSD(currentEquity);
+      document.getElementById('kpiEquitySub').textContent = `Modal Awal: ${fmtAbsUSD(initialBal)}`;
 
       document.getElementById('kpiWinRate').textContent = `${(closedRows.length ? wins / closedRows.length * 100 : 0).toFixed(1)}%`;
       document.getElementById('kpiWinCount').textContent = `${wins} TP / ${losses} SL (${closedRows.length} Close)`;
 
       document.getElementById('kpiMaxDD').textContent = `${maxDD.toFixed(2)}%`;
-      document.getElementById('kpiMaxDDSub').textContent = minFloat < 0 ? `Min float ${fmtUSD(minFloat)}` : 'Puncak floating per siklus';
-      document.getElementById('kpiRecovery').textContent = recovery.toFixed(2);
+      document.getElementById('kpiMaxDDSub').textContent = `RF: ${recovery.toFixed(2)}`;
 
       const elCarry = document.getElementById('kpiCarryStatus');
       const elCarrySub = document.getElementById('kpiCarrySub');
-      if (carryActive && carrySigned < 0) {
+      if (carrySigned < 0) {
         elCarry.textContent = `CARRY -$${Math.abs(carrySigned).toFixed(2)}`;
         elCarry.className = 'text-xl font-bold font-mono text-amber-400';
         elCarrySub.textContent = 'Utang carry aktif (Money Guard)';
@@ -376,35 +525,61 @@
         elCarrySub.textContent = 'Tidak ada utang carry aktif';
       }
 
-      document.getElementById('recentCyclesBody').innerHTML = [...sorted].reverse().slice(0, 5).map(c => `
+      document.getElementById('recentCyclesBody').innerHTML = [...filtered].reverse().slice(0, 5).map(c => `
         <tr class="hover:bg-obsidian-800/50">
-          <td class="py-2.5 pr-4 font-mono text-gold-300 text-xs">${c.id}</td>
+          <td class="py-2.5 pr-4 text-xs"><span class="px-2 py-0.5 rounded bg-obsidian-800 border border-obsidian-700 font-mono text-gold-200">${getAccountLabel(c.account_login)}</span></td>
+          <td class="py-2.5 px-3 font-mono text-gold-300 text-xs">${c.id}</td>
           <td class="py-2.5 px-3 text-xs">${c.date}</td>
           <td class="py-2.5 px-3 text-xs ${c.direction === 'BUY' ? 'text-emerald-400' : 'text-rose-400'}">${c.direction}</td>
           <td class="py-2.5 px-3 font-mono text-xs">${c.layers}</td>
           <td class="py-2.5 px-3 font-mono text-xs text-rose-400">${Number(c.maxDD || 0).toFixed(2)}%</td>
-          <td class="py-2.5 px-3 font-mono text-xs ${c.profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtUSD(c.profit)}</td>
+          <td class="py-2.5 px-3 font-mono text-xs ${c.profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtSignedUSD(c.profit)}</td>
           <td class="py-2.5 pl-3 text-right font-mono text-xs ${c.status === 'TP' ? 'text-emerald-400' : c.status === 'SL' ? 'text-rose-400' : 'text-gray-300'}">${c.event || c.status}</td>
-        </tr>`).join('');
+        </tr>`).join('') || `<tr><td colspan="8" class="py-4 text-center text-xs text-gray-500">Belum ada log untuk akun ini.</td></tr>`;
     }
 
     function renderChart() {
-      const sorted = [...cyclesData];
-      const slice = currentChartRange === '7d' ? sorted.slice(-15) : currentChartRange === '30d' ? sorted.slice(-60) : sorted;
-      let bal = INITIAL_BALANCE;
-      const labels = ['Start'], vals = [bal];
+      const initialBal = getActiveInitialBalance();
+      const scopeName = selectedAccount === 'all' ? 'Portfolio' : getAccountLabel(selectedAccount);
+      document.getElementById('chartTitle').textContent = `Kurva Pertumbuhan Equity (${scopeName})`;
+      document.getElementById('chartSubtitle').innerHTML = `Saldo awal: <span class="font-mono text-gold-300">${fmtAbsUSD(initialBal)}</span> • Akumulasi per siklus &amp; snapshot live`;
+
+      const filtered = getFilteredCycles();
+      const slice = currentChartRange === '7d' ? filtered.slice(-15) : currentChartRange === '30d' ? filtered.slice(-60) : filtered;
+      let bal = initialBal;
+      const labels = ['Start'], vals = [Number(bal.toFixed(2))];
       slice.forEach((c, idx) => {
         const delta = (c.status === 'TP' || c.status === 'SL') ? c.profit : (idx === slice.length - 1 ? c.profit : 0);
         bal += delta;
         labels.push(c.date.slice(5));
         vals.push(Number(bal.toFixed(2)));
       });
+
       const ctx = document.getElementById('equityChart').getContext('2d');
       if (equityChartInstance) equityChartInstance.destroy();
       equityChartInstance = new Chart(ctx, {
         type: 'line',
-        data: { labels, datasets: [{ data: vals, borderColor: '#D4AF37', borderWidth: 2.5, fill: true, backgroundColor: 'rgba(212,175,55,0.16)', tension: 0.3, pointRadius: 2 }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#9CA3AF' } }, y: { ticks: { color: '#9CA3AF', callback: v => '$' + v } } } }
+        data: {
+          labels,
+          datasets: [{
+            data: vals,
+            borderColor: '#D4AF37',
+            borderWidth: 2.5,
+            fill: true,
+            backgroundColor: 'rgba(212,175,55,0.16)',
+            tension: 0.3,
+            pointRadius: 2.5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#9CA3AF' }, grid: { color: 'rgba(255,255,255,0.03)' } },
+            y: { ticks: { color: '#9CA3AF', callback: v => '$' + Number(v).toLocaleString('en-US') }, grid: { color: 'rgba(255,255,255,0.05)' } }
+          }
+        }
       });
     }
 
@@ -420,29 +595,32 @@
     }
 
     function renderCalendar() {
+      const filtered = getFilteredCycles();
       let html = '<div class="h-16 rounded-xl bg-obsidian-950/30"></div>';
       for (let d = 1; d <= 31; d++) {
         const ds = `2026-12-${String(d).padStart(2, '0')}`;
-        const day = cyclesData.filter(c => c.date === ds && (c.status === 'TP' || c.status === 'SL'));
+        const day = filtered.filter(c => c.date === ds && (c.status === 'TP' || c.status === 'SL'));
         const sum = day.reduce((s, c) => s + c.profit, 0);
         const cls = day.length ? (sum >= 0 ? 'bg-emerald-500/15 border-emerald-500/45 text-emerald-300' : 'bg-rose-500/15 border-rose-500/45 text-rose-300') : 'bg-obsidian-900 border-obsidian-700/70 text-gray-500';
-        html += `<div class="h-16 rounded-xl border p-2 flex flex-col justify-between ${cls}"><span class="text-xs font-mono">${d}</span><span class="text-[10px] font-mono">${day.length ? fmtUSD(sum) : '-'}</span></div>`;
+        html += `<div class="h-16 rounded-xl border p-2 flex flex-col justify-between ${cls}"><span class="text-xs font-mono">${d}</span><span class="text-[10px] font-mono">${day.length ? fmtSignedUSD(sum) : '-'}</span></div>`;
       }
       document.getElementById('calendarGrid').innerHTML = html;
     }
 
     function renderAudit() {
-      document.getElementById('auditTableBody').innerHTML = [...cyclesData].reverse().map(c => `
+      const filtered = getFilteredCycles();
+      document.getElementById('auditTableBody').innerHTML = [...filtered].reverse().map(c => `
         <tr>
-          <td class="py-2 pr-3 font-mono text-gold-300">${c.id}</td>
+          <td class="py-2 pr-3 font-mono text-gold-200">${getAccountLabel(c.account_login)}</td>
+          <td class="py-2 px-3 font-mono text-gold-300">${c.id}</td>
           <td class="py-2 px-3">${c.date}</td>
           <td class="py-2 px-3">${c.direction}</td>
           <td class="py-2 px-3 font-mono">${c.layers}</td>
           <td class="py-2 px-3 font-mono text-rose-400">${Number(c.maxDD || 0).toFixed(2)}%</td>
-          <td class="py-2 px-3 font-mono ${c.profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtUSD(c.profit)}</td>
-          <td class="py-2 px-3 font-mono text-amber-400">${fmtUSD(c.carry || 0)}</td>
+          <td class="py-2 px-3 font-mono ${c.profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtSignedUSD(c.profit)}</td>
+          <td class="py-2 px-3 font-mono text-amber-400">${fmtSignedUSD(c.carry || 0)}</td>
           <td class="py-2 pl-3 text-right font-mono">${c.event || c.status}</td>
-        </tr>`).join('');
+        </tr>`).join('') || `<tr><td colspan="9" class="py-4 text-center text-xs text-gray-500">Tidak ada data.</td></tr>`;
     }
 
     function renderBacktest() {
@@ -452,16 +630,18 @@
 
     function openWebhookModal() {
       switchTab('integration');
-      document.getElementById('jsonPayloadBox').textContent = JSON.stringify({ event: 'CLOSE', cycle_id: 'CYC-20261230-01', symbol: 'XAUUSD', status: 'TP', net_profit: 18.60 }, null, 2);
+      document.getElementById('jsonPayloadBox').textContent = JSON.stringify(liveSummary || { status: 'Belum terhubung ke /exec' }, null, 2);
     }
     function openAddCycleModal() { const m = document.getElementById('addCycleModal'); m.classList.remove('hidden'); m.classList.add('flex'); }
     function closeAddCycleModal() { const m = document.getElementById('addCycleModal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
     document.getElementById('addCycleForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const date = document.getElementById('inpDate').value;
       const status = document.getElementById('inpStatus').value;
       const profit = Number(document.getElementById('inpProfit').value);
-      cyclesData.push({ id: `CYC-${date.replaceAll('-','')}-99`, date, direction: document.getElementById('inpDirection').value, layers: Number(document.getElementById('inpLayers').value), maxDD: -0.8, profit, status, event: status, carry: status === 'SL' && profit < 0 ? profit : 0, note: 'Manual' });
+      const login = selectedAccount !== 'all' ? selectedAccount : 'MANUAL';
+      cyclesData.push({ account_login: login, id: `CYC-${date.replaceAll('-','')}-99`, date, direction: document.getElementById('inpDirection').value, layers: Number(document.getElementById('inpLayers').value), maxDD: -0.8, profit, status, event: status, carry: status === 'SL' && profit < 0 ? profit : 0, note: 'Manual' });
       closeAddCycleModal(); renderAll();
     });
 
@@ -483,24 +663,23 @@
       if (!apiCfg.url) return;
       try {
         const sep = apiCfg.url.includes('?') ? '&' : '?';
-        const res = await fetch(`${apiCfg.url}${sep}action=logs&limit=200&api_key=${encodeURIComponent(apiCfg.apiKey)}&_t=${Date.now()}`, { cache: 'no-store' });
+        const res = await fetch(`${apiCfg.url}${sep}action=logs&limit=300&api_key=${encodeURIComponent(apiCfg.apiKey)}&_t=${Date.now()}`, { cache: 'no-store' });
         const data = await res.json();
         const rows = Array.isArray(data) ? data : (data.rows || data.data || []);
         liveSummary = (!Array.isArray(data) && data.summary) ? data.summary : null;
-
-        if (rows.length) {
+        if (rows.length || liveSummary) {
           isLiveMode = true;
+          const accMap = (liveSummary && liveSummary.accounts) ? liveSummary.accounts : {};
           cyclesData = rows.map((r, i) => {
+            const login = String(r.account_login || 'UNKNOWN').trim() || 'UNKNOWN';
+            const div = Number((accMap[login] && accMap[login].unit_divisor) || 1) || 1;
             const ev = String(r.event || 'STATUS').toUpperCase();
-            const fl = Number(r.floating_pl ?? 0);
-            const net = Number(r.net_pl ?? r.pnl ?? 0);
-            const effectivePl = (r.effective_pl !== undefined && r.effective_pl !== null)
-              ? Number(r.effective_pl)
-              : (ev === 'STATUS' ? fl : net);
-            const carrySigned = (r.carry_debt_signed !== undefined && r.carry_debt_signed !== null)
-              ? Number(r.carry_debt_signed)
-              : -Math.abs(Number(r.carry_loss ?? 0));
+            const fl = Number(r.floating_pl ?? 0) / div;
+            const net = Number(r.net_pl ?? r.pnl ?? 0) / div;
+            const effectivePl = (ev === 'STATUS') ? fl : net;
+            const carrySigned = -Math.abs(Number(r.carry_loss ?? 0)) / div;
             return {
+              account_login: login,
               id: r.cycle_id || `LIVE-${i+1}`,
               date: String(r.timestamp_wita || r.logged_at || r.date || '2026-12-31').slice(0, 10),
               direction: r.side || r.direction || 'BUY',
@@ -513,10 +692,13 @@
               note: r.note || 'Live MT5'
             };
           });
-          document.getElementById('liveText').textContent = `MT5 Live (${liveSummary?.total_rows || rows.length} logs)`;
+          populateAccountSwitcher();
+          const cleanCount = getCleanAccountsList().length;
+          document.getElementById('liveText').textContent = `MT5 Live (${cleanCount} Akun • ${rows.length} logs)`;
+          document.getElementById('jsonPayloadBox').textContent = JSON.stringify(liveSummary || {}, null, 2);
           renderAll();
         }
-        if (showAlert) alert('Sync sukses!');
+        if (showAlert) alert('Sync multi-account sukses!');
       } catch (err) {
         isLiveMode = false;
         document.getElementById('liveText').textContent = 'MT5 Connected (Fallback Demo)';
@@ -525,17 +707,19 @@
     }
 
     function exportToCSV() {
-      const csv = ['id,date,direction,layers,maxDD,profit,carry,event', ...cyclesData.map(c => `${c.id},${c.date},${c.direction},${c.layers},${c.maxDD},${c.profit},${c.carry || 0},${c.event || c.status}`)].join('\n');
+      const filtered = getFilteredCycles();
+      const csv = ['account_login,id,date,direction,layers,maxDD,profit,carry,event', ...filtered.map(c => `${c.account_login},${c.id},${c.date},${c.direction},${c.layers},${c.maxDD},${c.profit},${c.carry || 0},${c.event || c.status}`)].join('\n');
       const blob = new Blob([csv], { type: 'text/csv' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'sarwendry_ai.csv';
+      a.download = `sarwendry_ai_${selectedAccount}.csv`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    function renderAll() { renderKPIs(); renderChart(); renderCalendar(); renderAudit(); renderBacktest(); }
+    function renderAll() { renderAccountsOverview(); renderKPIs(); renderChart(); renderCalendar(); renderAudit(); renderBacktest(); }
+
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('apiUrlInput').value = apiCfg.url || '';
       document.getElementById('apiKeyInput').value = apiCfg.apiKey || '';
