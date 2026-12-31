@@ -108,7 +108,10 @@
       <section id="tab-dashboard" class="tab-pane space-y-5">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
           <div class="card-surface card-surface-hover rounded-2xl p-4 transition">
-            <div class="flex items-center justify-between text-xs text-gray-400 mb-2"><span>Net Profit</span><span class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-wallet text-xs"></i></span></div>
+            <div class="flex items-center justify-between text-xs text-gray-400 mb-2">
+              <span id="kpiNetLabel">Net Profit / Float</span>
+              <span class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-wallet text-xs"></i></span>
+            </div>
             <p id="kpiNetProfit" class="text-xl font-bold font-mono text-emerald-400">+$176.40</p>
             <p id="kpiNetProfitPct" class="text-xs text-gray-400 mt-1 font-mono">+17.64% dari $1,000.00</p>
           </div>
@@ -120,7 +123,7 @@
           <div class="card-surface card-surface-hover rounded-2xl p-4 transition">
             <div class="flex items-center justify-between text-xs text-gray-400 mb-2"><span>Max Equity DD</span><span class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center"><i class="fa-solid fa-arrow-trend-down text-xs"></i></span></div>
             <p id="kpiMaxDD" class="text-xl font-bold font-mono text-rose-400">-4.20%</p>
-            <p class="text-xs text-gray-400 mt-1">Puncak floating per siklus</p>
+            <p id="kpiMaxDDSub" class="text-xs text-gray-400 mt-1">Puncak floating per siklus</p>
           </div>
           <div class="card-surface card-surface-hover rounded-2xl p-4 transition">
             <div class="flex items-center justify-between text-xs text-gray-400 mb-2"><span>Recovery Factor</span><span class="w-7 h-7 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center"><i class="fa-solid fa-scale-balanced text-xs"></i></span></div>
@@ -139,7 +142,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div>
                 <h3 class="text-sm sm:text-base font-bold text-white">Kurva Pertumbuhan Equity (XAUUSD)</h3>
-                <p class="text-xs text-gray-400">Saldo awal akun: <span class="font-mono text-gold-300">$1,000.00</span> • Akumulasi per siklus tertutup</p>
+                <p id="chartSubtitle" class="text-xs text-gray-400">Saldo awal akun: <span class="font-mono text-gold-300">$1,000.00</span> • Akumulasi per siklus tertutup</p>
               </div>
               <div class="inline-flex bg-obsidian-900 border border-obsidian-700 rounded-lg p-0.5 text-xs">
                 <button onclick="setChartRange('7d')" id="range-7d" class="range-btn px-2.5 py-1 rounded-md text-gray-400 hover:text-white transition">7 Hari</button>
@@ -171,14 +174,14 @@
 
         <div class="card-surface rounded-2xl p-5">
           <div class="flex items-center justify-between mb-4">
-            <h3 class="text-sm sm:text-base font-bold text-white">5 Siklus Terakhir</h3>
+            <h3 class="text-sm sm:text-base font-bold text-white">5 Log / Siklus Terakhir</h3>
             <button onclick="switchTab('audit')" class="text-xs font-medium text-gold-400 hover:text-gold-300 transition">Lihat Semua <i class="fa-solid fa-arrow-right ml-1"></i></button>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
               <thead>
                 <tr class="text-[11px] uppercase tracking-wider text-gray-400 border-b border-obsidian-700">
-                  <th class="py-2.5 pr-4">ID Siklus</th><th class="py-2.5 px-3">Tanggal (WITA)</th><th class="py-2.5 px-3">Arah</th><th class="py-2.5 px-3">Layer</th><th class="py-2.5 px-3">Max DD</th><th class="py-2.5 px-3">Hasil Bersih</th><th class="py-2.5 pl-3 text-right">Status</th>
+                  <th class="py-2.5 pr-4">ID Siklus</th><th class="py-2.5 px-3">Tanggal (WITA)</th><th class="py-2.5 px-3">Arah</th><th class="py-2.5 px-3">Layer</th><th class="py-2.5 px-3">Max DD</th><th class="py-2.5 px-3">Hasil / Float</th><th class="py-2.5 pl-3 text-right">Event</th>
                 </tr>
               </thead>
               <tbody id="recentCyclesBody" class="divide-y divide-obsidian-800"></tbody>
@@ -205,7 +208,7 @@
           <div class="flex justify-between items-center"><h3 class="text-base font-bold text-white">Audit Per Siklus</h3><button onclick="exportToCSV()" class="px-3 py-1.5 rounded-lg text-xs bg-obsidian-800 text-gold-300 border border-gold-500/30">Export CSV</button></div>
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs whitespace-nowrap">
-              <thead><tr class="text-gray-400 border-b border-obsidian-700"><th class="py-2 pr-3">ID</th><th class="py-2 px-3">Tanggal</th><th class="py-2 px-3">Arah</th><th class="py-2 px-3">Layer</th><th class="py-2 px-3">Max DD</th><th class="py-2 px-3">Hasil</th><th class="py-2 pl-3 text-right">Status</th></tr></thead>
+              <thead><tr class="text-gray-400 border-b border-obsidian-700"><th class="py-2 pr-3">ID</th><th class="py-2 px-3">Tanggal</th><th class="py-2 px-3">Arah</th><th class="py-2 px-3">Layer</th><th class="py-2 px-3">Max DD</th><th class="py-2 px-3">Hasil / Float</th><th class="py-2 px-3">Carry</th><th class="py-2 pl-3 text-right">Event</th></tr></thead>
               <tbody id="auditTableBody" class="divide-y divide-obsidian-800"></tbody>
             </table>
           </div>
@@ -276,6 +279,8 @@
     let apiCfg = Object.assign({ url: '', apiKey: '', intervalSec: 30 }, JSON.parse(localStorage.getItem(API_CFG_KEY) || '{}'));
     let currentChartRange = 'all';
     let equityChartInstance = null;
+    let liveSummary = null;
+    let isLiveMode = false;
 
     let cyclesData = [
       { id: 'CYC-20261201-01', date: '2026-12-01', direction: 'BUY', layers: 1, maxDD: -0.62, profit: 16.40, status: 'TP', carry: 0, note: 'Entry bersih.' },
@@ -321,23 +326,55 @@
     document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
     function renderKPIs() {
-      const sorted = [...cyclesData].sort((a, b) => a.date.localeCompare(b.date));
-      const total = sorted.reduce((s, c) => s + c.profit, 0);
-      const wins = sorted.filter(c => c.status === 'TP').length;
-      const losses = sorted.length - wins;
-      const maxDD = sorted.reduce((m, c) => Math.min(m, c.maxDD), 0);
-      const recovery = maxDD !== 0 ? total / Math.abs((maxDD / 100) * INITIAL_BALANCE) : 0;
-      const carry = sorted.length ? sorted[sorted.length - 1].carry : 0;
+      const sorted = [...cyclesData];
+      const closedRows = sorted.filter(c => c.status === 'TP' || c.status === 'SL');
+      const wins = closedRows.filter(c => c.status === 'TP').length;
+      const losses = closedRows.filter(c => c.status === 'SL').length;
 
+      const realizedTotal = closedRows.reduce((s, c) => s + c.profit, 0);
+      const latestFloat = liveSummary ? Number(liveSummary.latest_floating_pl || 0) : 0;
+      const displayTotal = isLiveMode ? (realizedTotal + latestFloat) : sorted.reduce((s, c) => s + c.profit, 0);
+
+      const minFloat = liveSummary ? Number(liveSummary.min_floating_pl || 0) : 0;
+      const maxDDFromRows = sorted.reduce((m, c) => Math.min(m, Number(c.maxDD || 0)), 0);
+      const estFloatDDPct = minFloat < 0 ? (minFloat / INITIAL_BALANCE) * 100 : 0;
+      const maxDD = Math.min(maxDDFromRows, estFloatDDPct);
+
+      const recovery = maxDD !== 0 ? displayTotal / Math.abs((maxDD / 100) * INITIAL_BALANCE) : 0;
+
+      const carryActive = liveSummary
+        ? Boolean(liveSummary.is_carry_active)
+        : (sorted.length ? Number(sorted[sorted.length - 1].carry || 0) < 0 : false);
+      const carrySigned = liveSummary
+        ? Number(liveSummary.active_carry_signed ?? 0)
+        : (sorted.length ? Number(sorted[sorted.length - 1].carry || 0) : 0);
+
+      document.getElementById('kpiNetLabel').textContent = isLiveMode ? 'Realized + Float' : 'Net Profit';
       const elNet = document.getElementById('kpiNetProfit');
-      elNet.textContent = fmtUSD(total);
-      elNet.className = `text-xl font-bold font-mono ${total >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-      document.getElementById('kpiNetProfitPct').textContent = `${(total / INITIAL_BALANCE * 100).toFixed(2)}% dari $1,000.00`;
-      document.getElementById('kpiWinRate').textContent = `${(sorted.length ? wins / sorted.length * 100 : 0).toFixed(1)}%`;
-      document.getElementById('kpiWinCount').textContent = `${wins} TP / ${losses} SL (${sorted.length} Siklus)`;
+      elNet.textContent = fmtUSD(displayTotal);
+      elNet.className = `text-xl font-bold font-mono ${displayTotal >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      document.getElementById('kpiNetProfitPct').textContent = isLiveMode
+        ? `Realized ${fmtUSD(realizedTotal)} • Float ${fmtUSD(latestFloat)}`
+        : `${(displayTotal / INITIAL_BALANCE * 100).toFixed(2)}% dari $1,000.00`;
+
+      document.getElementById('kpiWinRate').textContent = `${(closedRows.length ? wins / closedRows.length * 100 : 0).toFixed(1)}%`;
+      document.getElementById('kpiWinCount').textContent = `${wins} TP / ${losses} SL (${closedRows.length} Close)`;
+
       document.getElementById('kpiMaxDD').textContent = `${maxDD.toFixed(2)}%`;
+      document.getElementById('kpiMaxDDSub').textContent = minFloat < 0 ? `Min float ${fmtUSD(minFloat)}` : 'Puncak floating per siklus';
       document.getElementById('kpiRecovery').textContent = recovery.toFixed(2);
-      document.getElementById('kpiCarryStatus').textContent = carry < 0 ? `CARRY -$${Math.abs(carry).toFixed(2)}` : 'CLEAN $0.00';
+
+      const elCarry = document.getElementById('kpiCarryStatus');
+      const elCarrySub = document.getElementById('kpiCarrySub');
+      if (carryActive && carrySigned < 0) {
+        elCarry.textContent = `CARRY -$${Math.abs(carrySigned).toFixed(2)}`;
+        elCarry.className = 'text-xl font-bold font-mono text-amber-400';
+        elCarrySub.textContent = 'Utang carry aktif (Money Guard)';
+      } else {
+        elCarry.textContent = 'CLEAN $0.00';
+        elCarry.className = 'text-xl font-bold font-mono text-emerald-400';
+        elCarrySub.textContent = 'Tidak ada utang carry aktif';
+      }
 
       document.getElementById('recentCyclesBody').innerHTML = [...sorted].reverse().slice(0, 5).map(c => `
         <tr class="hover:bg-obsidian-800/50">
@@ -345,33 +382,48 @@
           <td class="py-2.5 px-3 text-xs">${c.date}</td>
           <td class="py-2.5 px-3 text-xs ${c.direction === 'BUY' ? 'text-emerald-400' : 'text-rose-400'}">${c.direction}</td>
           <td class="py-2.5 px-3 font-mono text-xs">${c.layers}</td>
-          <td class="py-2.5 px-3 font-mono text-xs text-rose-400">${c.maxDD.toFixed(2)}%</td>
+          <td class="py-2.5 px-3 font-mono text-xs text-rose-400">${Number(c.maxDD || 0).toFixed(2)}%</td>
           <td class="py-2.5 px-3 font-mono text-xs ${c.profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtUSD(c.profit)}</td>
-          <td class="py-2.5 pl-3 text-right font-mono text-xs ${c.status === 'TP' ? 'text-emerald-400' : 'text-rose-400'}">${c.status}</td>
+          <td class="py-2.5 pl-3 text-right font-mono text-xs ${c.status === 'TP' ? 'text-emerald-400' : c.status === 'SL' ? 'text-rose-400' : 'text-gray-300'}">${c.event || c.status}</td>
         </tr>`).join('');
     }
 
     function renderChart() {
-      const sorted = [...cyclesData].sort((a, b) => a.date.localeCompare(b.date));
-      const slice = currentChartRange === '7d' ? sorted.slice(-5) : currentChartRange === '30d' ? sorted.slice(-15) : sorted;
+      const sorted = [...cyclesData];
+      const slice = currentChartRange === '7d' ? sorted.slice(-15) : currentChartRange === '30d' ? sorted.slice(-60) : sorted;
       let bal = INITIAL_BALANCE;
       const labels = ['Start'], vals = [bal];
-      slice.forEach(c => { bal += c.profit; labels.push(c.date.slice(5)); vals.push(Number(bal.toFixed(2))); });
+      slice.forEach((c, idx) => {
+        const delta = (c.status === 'TP' || c.status === 'SL') ? c.profit : (idx === slice.length - 1 ? c.profit : 0);
+        bal += delta;
+        labels.push(c.date.slice(5));
+        vals.push(Number(bal.toFixed(2)));
+      });
       const ctx = document.getElementById('equityChart').getContext('2d');
       if (equityChartInstance) equityChartInstance.destroy();
       equityChartInstance = new Chart(ctx, {
         type: 'line',
-        data: { labels, datasets: [{ data: vals, borderColor: '#D4AF37', borderWidth: 2.5, fill: true, backgroundColor: 'rgba(212,175,55,0.16)', tension: 0.3, pointRadius: 3 }] },
+        data: { labels, datasets: [{ data: vals, borderColor: '#D4AF37', borderWidth: 2.5, fill: true, backgroundColor: 'rgba(212,175,55,0.16)', tension: 0.3, pointRadius: 2 }] },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#9CA3AF' } }, y: { ticks: { color: '#9CA3AF', callback: v => '$' + v } } } }
       });
     }
-    function setChartRange(r) { currentChartRange = r; renderChart(); }
+
+    function setChartRange(r) {
+      currentChartRange = r;
+      document.querySelectorAll('.range-btn').forEach(btn => {
+        const active = btn.id === 'range-' + r;
+        btn.className = active
+          ? 'range-btn px-2.5 py-1 rounded-md bg-gold-500/20 text-gold-300 font-medium transition'
+          : 'range-btn px-2.5 py-1 rounded-md text-gray-400 hover:text-white transition';
+      });
+      renderChart();
+    }
 
     function renderCalendar() {
       let html = '<div class="h-16 rounded-xl bg-obsidian-950/30"></div>';
       for (let d = 1; d <= 31; d++) {
         const ds = `2026-12-${String(d).padStart(2, '0')}`;
-        const day = cyclesData.filter(c => c.date === ds);
+        const day = cyclesData.filter(c => c.date === ds && (c.status === 'TP' || c.status === 'SL'));
         const sum = day.reduce((s, c) => s + c.profit, 0);
         const cls = day.length ? (sum >= 0 ? 'bg-emerald-500/15 border-emerald-500/45 text-emerald-300' : 'bg-rose-500/15 border-rose-500/45 text-rose-300') : 'bg-obsidian-900 border-obsidian-700/70 text-gray-500';
         html += `<div class="h-16 rounded-xl border p-2 flex flex-col justify-between ${cls}"><span class="text-xs font-mono">${d}</span><span class="text-[10px] font-mono">${day.length ? fmtUSD(sum) : '-'}</span></div>`;
@@ -381,7 +433,16 @@
 
     function renderAudit() {
       document.getElementById('auditTableBody').innerHTML = [...cyclesData].reverse().map(c => `
-        <tr><td class="py-2 pr-3 font-mono text-gold-300">${c.id}</td><td class="py-2 px-3">${c.date}</td><td class="py-2 px-3">${c.direction}</td><td class="py-2 px-3 font-mono">${c.layers}</td><td class="py-2 px-3 font-mono text-rose-400">${c.maxDD.toFixed(2)}%</td><td class="py-2 px-3 font-mono ${c.profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtUSD(c.profit)}</td><td class="py-2 pl-3 text-right font-mono">${c.status}</td></tr>`).join('');
+        <tr>
+          <td class="py-2 pr-3 font-mono text-gold-300">${c.id}</td>
+          <td class="py-2 px-3">${c.date}</td>
+          <td class="py-2 px-3">${c.direction}</td>
+          <td class="py-2 px-3 font-mono">${c.layers}</td>
+          <td class="py-2 px-3 font-mono text-rose-400">${Number(c.maxDD || 0).toFixed(2)}%</td>
+          <td class="py-2 px-3 font-mono ${c.profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtUSD(c.profit)}</td>
+          <td class="py-2 px-3 font-mono text-amber-400">${fmtUSD(c.carry || 0)}</td>
+          <td class="py-2 pl-3 text-right font-mono">${c.event || c.status}</td>
+        </tr>`).join('');
     }
 
     function renderBacktest() {
@@ -400,7 +461,7 @@
       const date = document.getElementById('inpDate').value;
       const status = document.getElementById('inpStatus').value;
       const profit = Number(document.getElementById('inpProfit').value);
-      cyclesData.push({ id: `CYC-${date.replaceAll('-','')}-99`, date, direction: document.getElementById('inpDirection').value, layers: Number(document.getElementById('inpLayers').value), maxDD: -0.8, profit, status, carry: status === 'SL' && profit < 0 ? profit : 0, note: 'Manual' });
+      cyclesData.push({ id: `CYC-${date.replaceAll('-','')}-99`, date, direction: document.getElementById('inpDirection').value, layers: Number(document.getElementById('inpLayers').value), maxDD: -0.8, profit, status, event: status, carry: status === 'SL' && profit < 0 ? profit : 0, note: 'Manual' });
       closeAddCycleModal(); renderAll();
     });
 
@@ -411,6 +472,13 @@
       syncFromSheets(true);
     }
 
+    function mapEventToStatus(ev) {
+      const u = String(ev || '').toUpperCase();
+      if (u.includes('TP')) return 'TP';
+      if (u.includes('SL') || u.includes('STOP') || u.includes('CAP')) return 'SL';
+      return u || 'STATUS';
+    }
+
     async function syncFromSheets(showAlert = false) {
       if (!apiCfg.url) return;
       try {
@@ -418,31 +486,53 @@
         const res = await fetch(`${apiCfg.url}${sep}action=logs&limit=200&api_key=${encodeURIComponent(apiCfg.apiKey)}&_t=${Date.now()}`, { cache: 'no-store' });
         const data = await res.json();
         const rows = Array.isArray(data) ? data : (data.rows || data.data || []);
+        liveSummary = (!Array.isArray(data) && data.summary) ? data.summary : null;
+
         if (rows.length) {
-          cyclesData = rows.map((r, i) => ({
-            id: r.cycle_id || `LIVE-${i+1}`,
-            date: String(r.timestamp_wita || r.date || '2026-12-31').slice(0, 10),
-            direction: r.side || r.direction || 'BUY',
-            layers: Number(r.layers || 1),
-            maxDD: Number(r.max_dd_pct ?? 0),
-            profit: Number(r.net_pl ?? r.pnl ?? r.floating_pl ?? 0),
-            status: String(r.event || 'TP').includes('SL') ? 'SL' : 'TP',
-            carry: -Math.abs(Number(r.carry_loss ?? 0)),
-            note: r.note || 'Live MT5'
-          }));
-          document.getElementById('liveText').textContent = `MT5 Live (${rows.length} logs)`;
+          isLiveMode = true;
+          cyclesData = rows.map((r, i) => {
+            const ev = String(r.event || 'STATUS').toUpperCase();
+            const fl = Number(r.floating_pl ?? 0);
+            const net = Number(r.net_pl ?? r.pnl ?? 0);
+            const effectivePl = (r.effective_pl !== undefined && r.effective_pl !== null)
+              ? Number(r.effective_pl)
+              : (ev === 'STATUS' ? fl : net);
+            const carrySigned = (r.carry_debt_signed !== undefined && r.carry_debt_signed !== null)
+              ? Number(r.carry_debt_signed)
+              : -Math.abs(Number(r.carry_loss ?? 0));
+            return {
+              id: r.cycle_id || `LIVE-${i+1}`,
+              date: String(r.timestamp_wita || r.logged_at || r.date || '2026-12-31').slice(0, 10),
+              direction: r.side || r.direction || 'BUY',
+              layers: Number(r.layers || 0),
+              maxDD: Number(r.max_dd_pct ?? 0),
+              profit: effectivePl,
+              status: mapEventToStatus(ev),
+              event: ev,
+              carry: carrySigned,
+              note: r.note || 'Live MT5'
+            };
+          });
+          document.getElementById('liveText').textContent = `MT5 Live (${liveSummary?.total_rows || rows.length} logs)`;
           renderAll();
         }
         if (showAlert) alert('Sync sukses!');
       } catch (err) {
+        isLiveMode = false;
         document.getElementById('liveText').textContent = 'MT5 Connected (Fallback Demo)';
         if (showAlert) alert('Gagal fetch /exec — cek deploy Anyone & CORS.');
       }
     }
 
     function exportToCSV() {
-      const csv = ['id,date,direction,layers,maxDD,profit,status', ...cyclesData.map(c => `${c.id},${c.date},${c.direction},${c.layers},${c.maxDD},${c.profit},${c.status}`)].join('\n');
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'sarwendry_ai.csv'; a.click();
+      const csv = ['id,date,direction,layers,maxDD,profit,carry,event', ...cyclesData.map(c => `${c.id},${c.date},${c.direction},${c.layers},${c.maxDD},${c.profit},${c.carry || 0},${c.event || c.status}`)].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sarwendry_ai.csv';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     function renderAll() { renderKPIs(); renderChart(); renderCalendar(); renderAudit(); renderBacktest(); }
